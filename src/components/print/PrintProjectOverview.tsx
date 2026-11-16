@@ -26,18 +26,20 @@ export function PrintProjectOverview({ project, images }: PrintProjectOverviewPr
         {project.team} · 기여도 {project.contribution}%
       </PrintRow>
       <PrintRow label="스택">{project.stack.join(" · ")}</PrintRow>
-      <PrintRow label="링크">
-        {/* 스토어 URL은 길고 인코딩돼 있어 PDF 안에서 누르는 링크로만 둠 */}
-        <ul className="flex gap-x-[5mm]">
-          {project.links.map((link) => (
-            <li key={link.href}>
-              <a href={link.href} className="text-accent underline underline-offset-2">
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </PrintRow>
+      {project.links.length > 0 && (
+        <PrintRow label="링크">
+          {/* 스토어 URL은 길고 인코딩돼 있어 PDF 안에서 누르는 링크로만 둠 */}
+          <ul className="flex gap-x-[5mm]">
+            {project.links.map((link) => (
+              <li key={link.href}>
+                <a href={link.href} className="text-accent underline underline-offset-2">
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </PrintRow>
+      )}
       <PrintRow label="핵심 작업">
         <PrintBulletList items={project.highlights} />
       </PrintRow>

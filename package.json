@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "export:pdf": "node scripts/export-pdf.mts",
+    "export:pdf:blind": "BLIND=1 node scripts/export-pdf.mts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
