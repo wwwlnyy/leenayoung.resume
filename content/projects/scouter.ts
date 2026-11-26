@@ -102,8 +102,7 @@ export const scouter: Project = {
       problem:
         "forEach로 삭제 요청을 순차 처리하고 요청마다 목록 쿼리를 무효화해, 지원자 6명이 걸린 메일을 지우는 데 5초 이상 걸림",
       solution: [
-        "mutateAsync와 Promise.all로 삭제 요청을 한꺼번에 처리",
-        "모든 삭제가 끝난 뒤 목록 쿼리를 한 번만 무효화",
+        "mutateAsync와 Promise.all로 삭제 요청을 한꺼번에 처리하고, 목록 쿼리는 마지막에 한 번만 무효화",
       ],
     },
     {
@@ -112,7 +111,7 @@ export const scouter: Project = {
       requirement:
         "메일 작성 시 선택한 파트에 맞춰 보내는 사람 · 받는 사람 · 숨은 참조를 자동으로 채워야 함",
       problem:
-        "액티브 멤버 전체를 받아 파트 · 역할별로 클라이언트에서 여러 번 필터링하고, useSuspenseQuery를 연달아 호출해 앞 요청이 끝나야 다음 요청이 시작되는 워터폴 발생",
+        "액티브 멤버 전체를 받아 클라이언트에서 여러 번 필터링하고, useSuspenseQuery를 연달아 호출해 요청이 워터폴로 실행됨",
       solution: [
         "API의 partId 파라미터로 필요한 파트의 지원자 · 멤버만 요청해 클라이언트 필터링 제거",
         "useSuspenseQueries로 요청을 묶어 병렬 페칭",
