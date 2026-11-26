@@ -9,14 +9,15 @@ export const scouter: Project = {
   role: "프론트엔드 개발",
   status: "v1 개발 참여 · 현재 v2로 개편",
   summary: "동아리 리크루팅 자동화 B2B 인사관리 서비스",
-  keywords: ["관심사 분리", "서버 상태 관리", "코드 리뷰"],
+  keywords: ["변수 설계", "서버 상태 관리", "에러 처리", "요청 최적화"],
   stack: ["React", "TypeScript", "TanStack Query", "Tailwind CSS"],
   team: "디자이너 겸 PM 1 · FE 2 · BE 2",
   contribution: 30,
   highlights: [
-    "메일 템플릿 조회·저장·수정·삭제 구현",
-    "예약 페이지 개발",
-    "읽기 전용 · 편집 모드에 대응하는 컴포넌트 설계",
+    "메일 수신자별 변수 설계와 치환 로직 분리",
+    "메일 템플릿 CRUD 구현과 캐시 · 서버 불일치 해결",
+    "배포 후 메일 예약 버그 대응과 인증 · 권한 에러 처리",
+    "예약 메일 삭제 · 수신자 자동 채움 요청 최적화",
   ],
   links: [
     {
@@ -30,11 +31,13 @@ export const scouter: Project = {
   cases: [
     {
       id: "mail-variables",
-      title: "메일 변수 치환 로직 분리",
+      title: "메일 변수 설계",
       requirement:
-        "메일 발송 시 수신인별로 파트명, 지원자명 등의 변수를 치환해야 함",
+        "운영진이 지원자마다 다른 내용의 메일을 한 번에 작성하고 예약해야 함",
       work: [
-        "변수 치환 로직을 컴포넌트에서 분리",
+        "변수를 공통 변수(모든 수신자에게 같은 값), 개별 변수(지원자마다 다른 값), 특수 변수(지원자명 · 파트명처럼 서버 정보로 자동 채움) 세 종류로 나눔",
+        "사이드바에서 입력한 값이 에디터 본문에 반영되도록, 변수 치환 로직을 컴포넌트에서 분리해 공유",
+        "변수 칩 노드에 perRecipient 속성을 추가해, 개별 변수는 지원자 ID를 키로 독립된 값을 저장",
         "Context API와 전용 인터페이스로 설계",
       ],
       images: [
@@ -44,6 +47,7 @@ export const scouter: Project = {
           caption: "메일 전송 화면 (v1 개발 당시 PR 첨부 화면)",
         },
       ],
+      pending: ["배운 점: 실제 느낀 점으로 작성 필요"],
     },
     {
       id: "component-split",
@@ -59,16 +63,44 @@ export const scouter: Project = {
     {
       id: "server-state",
       title: "서버 상태 무결성",
-      problem: "클라이언트에서 임의로 데이터를 수정해 서버 원본과 불일치",
+      problem:
+        "템플릿 수정 후 setQueryData로 수정 내용만 캐시에 덮어써, 서버 원본과 다른 데이터가 클라이언트에 남음",
       solution: [
-        "setQueryData와 invalidateQueries의 차이를 학습해 업데이트 로직 수정",
+        "setQueryData와 invalidateQueries의 차이를 학습해, updatedAt까지 함께 갱신하도록 수정",
       ],
+    },
+    {
+      id: "reservation-bug",
+      title: "배포 후 메일 예약 버그 대응",
+      requirement:
+        "메일을 예약하면 수신자마다 자기 정보가 들어간 본문으로 발송되어야 함",
+      problem:
+        "특수 변수만 있는 메일을 개인화가 없는 메일로 판단해, 모든 수신자의 본문이 현재 열린 탭 기준으로 똑같이 저장됨",
+      solution: [
+        "개인화 여부와 상관없이 수신자 1명당 예약 1개를 생성",
+        "지원자 ID를 기준으로 본문을 저장",
+      ],
+      pending: ["배운 점: 실제 느낀 점으로 작성 필요"],
+    },
+    {
+      id: "auth-errors",
+      title: "멤버 정보 업데이트 에러 처리",
+      requirement:
+        "로그인이 풀리거나 권한이 부족할 때도 사용자가 다음에 무엇을 해야 하는지 알 수 있어야 함",
+      problem:
+        "토큰 갱신 실패(400), 권한 동의 누락(403), 날짜 형식 불일치(ZodError)로 멤버 정보 업데이트가 실패함",
+      solution: [
+        "OAuth 토큰 갱신 실패(Auth-004, OAuth-Token-Refresh-Fail) 시 로그아웃 후 재로그인으로 이동",
+        "권한 동의 누락으로 생긴 403은 ReconsentError 커스텀 에러로 구분해, 재동의가 필요하다고 안내한 뒤 재로그인",
+        "서버와 다른 날짜 형식(2020-03-03)을 2020.03.03으로 변환하도록 Zod 스키마 규칙 수정",
+      ],
+      pending: ["배운 점: 실제 느낀 점으로 작성 필요"],
     },
     {
       id: "batch-delete",
       title: "예약 메일 일괄 삭제 개선",
       problem:
-        "예약 메일 여러 개를 삭제할 때 삭제 요청마다 목록 쿼리를 무효화해, 삭제 개수만큼 목록을 다시 불러옴",
+        "forEach로 삭제 요청을 순차 처리하고 요청마다 목록 쿼리를 무효화해, 지원자 6명이 걸린 메일을 지우는 데 5초 이상 걸림",
       solution: [
         "mutateAsync와 Promise.all로 삭제 요청을 한꺼번에 처리",
         "모든 삭제가 끝난 뒤 목록 쿼리를 한 번만 무효화",

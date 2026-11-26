@@ -25,8 +25,9 @@ const PAGE = {
   easyplusGame: 4,
   easyplusCommerce: 5,
   scouterOverview: 6,
-  scouterCases: 7,
-  closing: 8,
+  scouterDesign: 7,
+  scouterOps: 8,
+  closing: 9,
 } as const;
 
 const SITE_HOST = SITE_URL.replace(/^https?:\/\//, "");
@@ -50,12 +51,12 @@ const easyplusCases = {
 
 const scouterCases = {
   mail: findCase(scouter, "mail-variables"),
-  troubleshooting: [
-    "component-split",
-    "server-state",
-    "batch-delete",
-    "data-fetching",
-  ].map((id) => findCase(scouter, id)),
+  design: ["component-split", "server-state"].map((id) =>
+    findCase(scouter, id),
+  ),
+  ops: ["reservation-bug", "auth-errors", "batch-delete", "data-fetching"].map(
+    (id) => findCase(scouter, id),
+  ),
 };
 
 interface TocEntry {
@@ -87,8 +88,9 @@ const TOC: readonly TocEntry[] = [
       { title: "개요", page: PAGE.scouterOverview },
       {
         title: `${scouterCases.mail.title} · 트러블슈팅`,
-        page: PAGE.scouterCases,
+        page: PAGE.scouterDesign,
       },
+      { title: "운영 이슈 대응 · 성능 개선", page: PAGE.scouterOps },
     ],
   },
 ];
@@ -292,10 +294,16 @@ export default function PrintRoute() {
           images={scouterCases.mail.images ?? []}
         />
       </PrintPage>
-      <PrintPage pageNumber={PAGE.scouterCases}>
+      <PrintPage pageNumber={PAGE.scouterDesign}>
         <PrintPageHeader eyebrow={scouter.title} title="설계와 트러블슈팅" />
         <PrintCase caseStudy={scouterCases.mail} showImages={false} />
-        {scouterCases.troubleshooting.map((caseStudy) => (
+        {scouterCases.design.map((caseStudy) => (
+          <PrintCase key={caseStudy.id} caseStudy={caseStudy} />
+        ))}
+      </PrintPage>
+      <PrintPage pageNumber={PAGE.scouterOps}>
+        <PrintPageHeader eyebrow={scouter.title} title="운영 이슈와 성능 개선" />
+        {scouterCases.ops.map((caseStudy) => (
           <PrintCase key={caseStudy.id} caseStudy={caseStudy} />
         ))}
       </PrintPage>
